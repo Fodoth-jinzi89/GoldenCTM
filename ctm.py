@@ -528,7 +528,11 @@ def convert_to_omni(ct_sheet, corner_sheet, recolour=None, flip_marks=True):
             column, row = ANCHOR[quadrant]
             x = 0 if column == 0 else cell - mark.width
             y = 0 if row == 0 else cell - mark.height
-            tile.paste(mark, (x, y))
+            # Composite, not paste: a mark with partial alpha must blend with what is under it
+            # instead of replacing those pixels (and their alpha) outright.
+            overlay = Image.new("RGBA", tile.size, (0, 0, 0, 0))
+            overlay.paste(mark, (x, y))
+            tile = Image.alpha_composite(tile, overlay)
             placed += 1
         out.paste(tile, ((index % OMNI_GRID) * cell, (index // OMNI_GRID) * cell))
     return out, len(table), placed
